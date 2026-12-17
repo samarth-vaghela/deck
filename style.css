@@ -1,0 +1,607 @@
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root {
+  --bg-deep: #08080d;
+  --bg-card: #fffef6;
+  --text-primary: #ece8df;
+  --text-secondary: #8a8694;
+  --text-muted: #55516a;
+  --text-card-dark: #1c1a2e;
+
+  --accent: #c9a84c;
+  --accent-light: #e2cb7a;
+  --accent-dim: rgba(201, 168, 76, 0.15);
+  --accent-glow: rgba(201, 168, 76, 0.35);
+
+  --suit-black: #1a1a2e;
+  --suit-red: #b8312a;
+
+  --border-card: rgba(0, 0, 0, 0.07);
+  --shadow-card:
+    0 1px 2px rgba(0,0,0,0.06),
+    0 4px 14px rgba(0,0,0,0.10),
+    0 1px 0 rgba(255,255,255,0.55) inset;
+  --shadow-card-hover:
+    0 18px 44px rgba(0,0,0,0.28),
+    0 6px 16px rgba(0,0,0,0.16),
+    0 1px 0 rgba(255,255,255,0.55) inset;
+  --radius-card: 12px;
+  --transition: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Soft ambient light */
+body::before {
+  content: '';
+  position: fixed;
+  top: -30%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 130vw;
+  height: 80vh;
+  background: radial-gradient(ellipse at center, rgba(201, 168, 76, 0.03) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ============================================================
+   CARD GRID
+   ============================================================ */
+.card-grid {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 48px 40px 110px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 22px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================
+   PLAYING CARD
+   ============================================================ */
+.playing-card {
+  aspect-ratio: 2.5 / 3.5;
+  background:
+    linear-gradient(165deg, #fffff8 0%, #faf6ea 40%, #f5f0e0 100%);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  position: relative;
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition),
+    border-color var(--transition);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+  border: 1px solid var(--border-card);
+}
+
+/* Inner decorative border */
+.playing-card::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(201, 168, 76, 0.08);
+  border-radius: 9px;
+  pointer-events: none;
+  transition: border-color var(--transition);
+}
+
+.playing-card:hover {
+  transform: translateY(-8px) scale(1.04);
+  box-shadow: var(--shadow-card-hover);
+  z-index: 10;
+  border-color: rgba(201, 168, 76, 0.12);
+}
+
+.playing-card:hover::before {
+  border-color: rgba(201, 168, 76, 0.15);
+}
+
+.playing-card:active {
+  transform: translateY(-3px) scale(1.01);
+}
+
+.playing-card.suit-red {
+  --card-color: var(--suit-red);
+}
+
+.playing-card.suit-black {
+  --card-color: var(--suit-black);
+}
+
+/* Corner labels */
+.card-corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  color: var(--card-color);
+  pointer-events: none;
+}
+
+.card-corner-tl {
+  top: 8px;
+  left: 9px;
+}
+
+.card-corner-br {
+  bottom: 8px;
+  right: 9px;
+  transform: rotate(180deg);
+}
+
+.card-rank {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.card-suit-small {
+  font-size: 0.78rem;
+  margin-top: 1px;
+}
+
+/* Center area */
+.card-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 12px 30px;
+  position: relative;
+}
+
+.card-suit-large {
+  font-size: 2.2rem;
+  color: var(--card-color);
+  opacity: 0.10;
+  position: absolute;
+  pointer-events: none;
+  transition: opacity var(--transition);
+}
+
+.playing-card:not(.has-note) .card-suit-large {
+  opacity: 0.13;
+  font-size: 2.8rem;
+}
+
+.card-note-display {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-card-dark);
+  text-align: center;
+  word-break: break-word;
+  max-height: 100%;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+
+/* Has-note indicator */
+.playing-card.has-note::after {
+  content: '';
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* Edit hint on hover */
+.card-edit-hint {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.52rem;
+  color: rgba(0,0,0,0.25);
+  opacity: 0;
+  transition: opacity var(--transition);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: 'Inter', sans-serif;
+  font-weight: 500;
+}
+
+.playing-card:hover .card-edit-hint {
+  opacity: 1;
+}
+
+.playing-card.has-note:hover .card-edit-hint {
+  bottom: 18px;
+}
+
+/* ============================================================
+   INLINE CARD EDITOR (contenteditable)
+   ============================================================ */
+.playing-card.editing {
+  transform: translateY(-8px) scale(1.08);
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 24px rgba(201, 168, 76, 0.12),
+    var(--shadow-card-hover);
+  z-index: 20;
+  cursor: text;
+}
+
+.playing-card.editing::before {
+  border-color: rgba(201, 168, 76, 0.22);
+}
+
+.playing-card.editing .card-suit-large {
+  opacity: 0.05;
+}
+
+.card-inline-editor {
+  position: relative;
+  z-index: 2;
+  max-width: 100%;
+  min-height: 1.4em;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-card-dark);
+  text-align: center;
+  word-break: break-word;
+  caret-color: var(--accent);
+  cursor: text;
+}
+
+.card-inline-editor:empty::before {
+  content: 'type here';
+  color: rgba(0,0,0,0.18);
+  font-style: italic;
+  font-weight: 400;
+  pointer-events: none;
+}
+
+/* ============================================================
+   FLOATING FILTER BAR
+   ============================================================ */
+.filter-bar {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 6px;
+  background: rgba(18, 18, 26, 0.75);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.4),
+    0 0 0 1px rgba(201, 168, 76, 0.06) inset;
+}
+
+.filter-divider {
+  width: 1px;
+  height: 18px;
+  background: rgba(255,255,255,0.08);
+  margin: 0 4px;
+}
+
+.filter-btn {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  padding: 8px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.filter-btn.suit {
+  font-size: 1rem;
+  padding: 8px 12px;
+}
+
+.filter-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.06);
+}
+
+.filter-btn.active {
+  color: var(--bg-deep);
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(201, 168, 76, 0.3);
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.playing-card {
+  animation: cardEnter 0.45s ease both;
+  animation-delay: calc(var(--i, 0) * 22ms);
+}
+
+.playing-card.hidden {
+  display: none;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+/* Tablet landscape */
+@media (max-width: 1024px) {
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 18px;
+    padding: 36px 24px 110px;
+  }
+}
+
+/* Tablet portrait / large phones */
+@media (max-width: 768px) {
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 14px;
+    padding: 24px 16px 110px;
+  }
+
+  .card-corner-tl {
+    top: 6px;
+    left: 7px;
+  }
+
+  .card-corner-br {
+    bottom: 6px;
+    right: 7px;
+  }
+
+  .card-center {
+    padding: 26px 10px 26px;
+  }
+
+  .filter-bar {
+    bottom: 20px;
+    padding: 4px 5px;
+    border-radius: 12px;
+  }
+
+  .filter-btn {
+    padding: 7px 14px;
+    font-size: 0.78rem;
+  }
+
+  .filter-btn.suit {
+    font-size: 0.95rem;
+    padding: 7px 10px;
+  }
+
+  .filter-divider {
+    margin: 0 2px;
+  }
+}
+
+/* Phones */
+@media (max-width: 480px) {
+  .card-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 16px 10px 100px;
+  }
+
+  .playing-card {
+    border-radius: 10px;
+  }
+
+  .playing-card::before {
+    inset: 3px;
+    border-radius: 8px;
+  }
+
+  .card-rank {
+    font-size: 0.88rem;
+  }
+
+  .card-suit-small {
+    font-size: 0.62rem;
+  }
+
+  .card-suit-large {
+    font-size: 1.8rem;
+  }
+
+  .playing-card:not(.has-note) .card-suit-large {
+    font-size: 2.2rem;
+  }
+
+  .card-center {
+    padding: 22px 8px 22px;
+  }
+
+  .card-note-display {
+    font-size: 0.88rem;
+  }
+
+  .card-edit-hint {
+    font-size: 0.48rem;
+  }
+
+  .playing-card.has-note::after {
+    width: 4px;
+    height: 4px;
+    bottom: 7px;
+  }
+
+  /* Slightly less dramatic hover on touch */
+  .playing-card:hover {
+    transform: translateY(-4px) scale(1.02);
+  }
+
+  .playing-card.editing {
+    transform: translateY(-4px) scale(1.04);
+  }
+
+  /* Filter bar — compact */
+  .filter-bar {
+    bottom: 14px;
+    gap: 2px;
+    padding: 3px 4px;
+    border-radius: 11px;
+  }
+
+  .filter-btn {
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    border-radius: 8px;
+  }
+
+  .filter-btn.suit {
+    font-size: 0.9rem;
+    padding: 6px 9px;
+  }
+
+  .filter-divider {
+    height: 14px;
+    margin: 0 2px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 360px) {
+  .card-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 12px 8px 96px;
+  }
+
+  .card-corner-tl {
+    top: 5px;
+    left: 5px;
+  }
+
+  .card-corner-br {
+    bottom: 5px;
+    right: 5px;
+  }
+
+  .card-rank {
+    font-size: 0.78rem;
+  }
+
+  .card-suit-small {
+    font-size: 0.55rem;
+  }
+
+  .card-center {
+    padding: 18px 6px 18px;
+  }
+
+  .filter-btn {
+    padding: 5px 10px;
+    font-size: 0.72rem;
+  }
+
+  .filter-btn.suit {
+    font-size: 0.85rem;
+    padding: 5px 8px;
+  }
+}
+
+/* Safe area for notched phones */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .filter-bar {
+    bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+
+  .card-grid {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Reduce motion for accessibility / performance */
+@media (prefers-reduced-motion: reduce) {
+  .playing-card {
+    animation: none;
+  }
+
+  .playing-card,
+  .playing-card::before,
+  .filter-btn {
+    transition-duration: 0.1s;
+  }
+}
+
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(201, 168, 76, 0.10);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 168, 76, 0.22);
+}
